@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Replace https://etio486486-hub.github.io/vibe-guardrail-lab with your published GitHub Pages URL (no trailing slash) before indexing.
+Sitemap: https://etio486486-hub.github.io/vibe-guardrail-lab/sitemap.xml

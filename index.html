@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+  <title>Vibe Guardrail Lab — AI API Cost Simulator &amp; Code-Slop Audit</title>
+  <meta name="description" content="Zero-server AI API token cost simulator and 20-question code-slop self-audit. No API keys, no tracking, export budget_policy.json locally.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vibe Guardrail Lab — AI API Cost Simulator &amp; Code-Slop Audit">
+  <meta property="og:description" content="Simulate runaway AI API spend and score code-slop risk locally (CSP connect-src 'none'). Export budget_policy.json directly into cost_guard.py.">
+  <meta property="og:image" content="https://etio486486-hub.github.io/vibe-guardrail-lab/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vibe Guardrail Lab — AI API Cost Simulator &amp; Code-Slop Audit">
+  <meta name="twitter:description" content="Zero-server AI API cost simulator &amp; 20-question code-slop self-audit. No API keys, no tracking.">
+  <meta name="twitter:image" content="https://etio486486-hub.github.io/vibe-guardrail-lab/og-cover.png">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Vibe Guardrail Lab",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web (Browser, static offline-capable)",
+        "description": "Zero-server AI API token cost simulator and 20-question code-slop self-audit exporting budget_policy.json compatible with Vibe Guardrail Kit.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Vibe Guardrail Lab collect API keys or send inputs to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The page runs 100% locally in the browser with CSP connect-src 'none' so no network requests leave your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is the exported budget_policy.json compatible with cost_guard.py?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Exported JSON uses schema_version 1.0 and validates directly inside guardrails/cost_guard.py with fail-closed budget enforcement."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is Vibe Guardrail Kit different from free CLAUDE.md templates?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Instead of prose-only markdown, it ships zero-dependency executable Python guardrails for cost blocking, PID-aware atomic locking, secret redaction, evidence gates, autonomy ledgers, and multi-tool ownership hooks."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top"><span class="brand-dot" aria-hidden="true"></span><span id="brandText">Vibe Guardrail Lab</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#workspace" id="navSim" data-jump-tab="sim">시뮬레이터</a>
+        <a href="#workspace" id="navDiag" data-jump-tab="diag">자가진단</a>
+        <a href="#compare" id="navCompare">차별점 비교</a>
+        <a href="#pricing" id="navPricing">스타터 킷</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="chip-btn" id="langToggle" aria-label="Switch language">KO | EN</button>
+        <button type="button" class="chip-btn" id="themeToggle" aria-label="Toggle color theme">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <span class="badge" id="heroBadge">서버 저장 0 · API 키 불필요 · CSP connect-src 'none'</span>
+      <h1 id="heroTitle">AI가 규칙을 어겨도 돈·파일·프로덕션이 안 터지게.</h1>
+      <p class="hero-sub" id="heroSub"></p>
+      <div class="hero-ctas">
+        <button type="button" class="btn btn-primary" id="heroCtaSim"></button>
+        <button type="button" class="btn btn-secondary" id="heroCtaDiag"></button>
+      </div>
+    </section>
+
+    <section id="workspace" aria-label="Interactive Tools">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn" role="tab" id="tabBtnSim" aria-selected="true" aria-controls="panelSim"></button>
+        <button type="button" class="tab-btn" role="tab" id="tabBtnDiag" aria-selected="false" aria-controls="panelDiag"></button>
+      </div>
+
+      <div id="panelSim" class="panel" role="tabpanel" aria-labelledby="tabBtnSim">
+        <div class="sim-grid">
+          <div class="card">
+            <h2 id="simInputsTitle"></h2>
+
+            <div class="field">
+              <label for="modelSelect"><span id="modelLabel"></span></label>
+              <select id="modelSelect"></select>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="priceIn"><span id="priceInLabel"></span></label>
+                <input type="number" id="priceIn" min="0" step="0.05" value="1.0">
+              </div>
+              <div class="field">
+                <label for="priceOut"><span id="priceOutLabel"></span></label>
+                <input type="number" id="priceOut" min="0" step="0.1" value="5.0">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="cacheReadMult"><span id="cacheReadLabel"></span></label>
+                <input type="number" id="cacheReadMult" min="0" max="2" step="0.05" value="0.1">
+              </div>
+              <div class="field">
+                <label for="cacheWriteMult"><span id="cacheWriteLabel"></span></label>
+                <input type="number" id="cacheWriteMult" min="0" max="5" step="0.05" value="1.25">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="tasksPerDay"><span id="tasksLabel"></span> <strong id="tasksVal">10</strong></label>
+                <input type="range" id="tasksPerDay" min="1" max="100" step="1" value="10">
+              </div>
+              <div class="field">
+                <label for="turnsPerTask"><span id="turnsLabel"></span> <strong id="turnsVal">8</strong></label>
+                <input type="range" id="turnsPerTask" min="1" max="40" step="1" value="8">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="workDays"><span id="daysLabel"></span> <strong id="daysVal">22</strong></label>
+                <input type="range" id="workDays" min="1" max="31" step="1" value="22">
+              </div>
+              <div class="field">
+                <label for="cacheHitPct"><span id="cacheHitLabel"></span> <strong id="cacheHitVal">50%</strong></label>
+                <input type="range" id="cacheHitPct" min="0" max="95" step="5" value="50">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="inTokens"><span id="inTokLabel"></span></label>
+                <input type="number" id="inTokens" min="0" step="500" value="12000">
+              </div>
+              <div class="field">
+                <label for="outTokens"><span id="outTokLabel"></span></label>
+                <input type="number" id="outTokens" min="0" step="100" value="1500">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="retryMult"><span id="retryLabel"></span> <strong id="retryVal">1.3x</strong></label>
+                <input type="range" id="retryMult" min="1.0" max="4.0" step="0.1" value="1.3">
+              </div>
+              <div class="field">
+                <label for="respecPct"><span id="respecLabel"></span> <strong id="respecVal">+30%</strong></label>
+                <input type="range" id="respecPct" min="0" max="150" step="5" value="30">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="monthlyBudget"><span id="budgetLabel"></span></label>
+                <input type="number" id="monthlyBudget" min="1" step="5" value="50">
+              </div>
+              <div class="field">
+                <label for="reservePct"><span id="reserveLabel"></span> <strong id="reserveVal">15%</strong></label>
+                <input type="range" id="reservePct" min="0" max="50" step="5" value="15">
+              </div>
+            </div>
+
+            <label class="toggle-row" for="batchApi">
+              <input type="checkbox" id="batchApi">
+              <span id="batchLabel"></span>
+            </label>
+
+            <p class="note-warn" id="pricingWarn"></p>
+          </div>
+
+          <div class="card">
+            <div class="summary-cards">
+              <div class="stat-card">
+                <div class="stat-label" id="normalCard"></div>
+                <div class="stat-val" id="outNormal">$27.46</div>
+              </div>
+              <div class="stat-card highlight">
+                <div class="stat-label" id="realisticCard"></div>
+                <div class="stat-val" id="outRealistic">$46.40</div>
+              </div>
+              <div class="stat-card danger">
+                <div class="stat-label" id="spikeCard"></div>
+                <div class="stat-val" id="outSpike">$116.00</div>
+              </div>
+            </div>
+
+            <div class="gauge-box">
+              <div class="gauge-header">
+                <span id="budgetGaugeTitle"></span>
+                <span class="status-pill reserve_warning" id="statusPill"></span>
+              </div>
+              <progress id="budgetProgress" value="46" max="50"></progress>
+              <div class="gauge-header">
+                <span id="usableText"></span>
+                <span id="depletionText"></span>
+              </div>
+            </div>
+
+            <h3 id="leversTitle"></h3>
+            <div class="lever-list">
+              <div class="lever-item">
+                <div class="lever-top"><span id="leverContextLabel"></span><strong id="leverContextVal">$0.00</strong></div>
+                <progress id="leverContextBar" value="0" max="50"></progress>
+              </div>
+              <div class="lever-item">
+                <div class="lever-top"><span id="leverCacheLabel"></span><strong id="leverCacheVal">$0.00</strong></div>
+                <progress id="leverCacheBar" value="0" max="50"></progress>
+              </div>
+              <div class="lever-item">
+                <div class="lever-top"><span id="leverRespecLabel"></span><strong id="leverRespecVal">$0.00</strong></div>
+                <progress id="leverRespecBar" value="0" max="50"></progress>
+              </div>
+            </div>
+
+            <div class="actions-row">
+              <button type="button" class="btn btn-primary" id="downloadPolicyBtn"></button>
+            </div>
+            <div class="toast" id="simToast" role="status" aria-live="polite"></div>
+
+            <div class="cta-strip">
+              <p id="simCtaText"></p>
+              <a class="btn btn-secondary" href="#pricing" id="simViewKitBtn"></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="panelDiag" class="panel" role="tabpanel" aria-labelledby="tabBtnDiag" hidden>
+        <div class="card">
+          <div class="diag-summary">
+            <div class="score-box">
+              <div class="stat-label" id="diagScoreLabel"></div>
+              <div class="score-big" id="diagScoreNum">0</div>
+              <div id="diagLevelBadge" class="status-pill exceeded">L0</div>
+              <div class="score-meta" id="diagProgressText">0 / 20</div>
+            </div>
+            <div class="cat-bars" id="catBars"></div>
+          </div>
+
+          <div class="gap-box">
+            <h3 id="diagWeakTitle"></h3>
+            <ul id="diagGapList"></ul>
+          </div>
+
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="diagCopyBtn"></button>
+            <button type="button" class="btn btn-secondary" id="diagDownloadBtn"></button>
+            <button type="button" class="btn btn-secondary" id="diagResetBtn"></button>
+          </div>
+          <div class="toast" id="diagToast" role="status" aria-live="polite"></div>
+
+          <div class="cta-strip">
+            <p id="diagCtaText"></p>
+            <a class="btn btn-secondary" href="#pricing" id="diagViewKitBtn"></a>
+          </div>
+        </div>
+
+        <div id="diagQuestionsContainer" class="section"></div>
+      </div>
+    </section>
+
+    <section id="compare" class="section">
+      <div class="card">
+        <h2 id="compareTitle"></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="colFeature"></th>
+                <th id="colFree"></th>
+                <th id="colPro"></th>
+              </tr>
+            </thead>
+            <tbody id="compareBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section">
+      <h2 id="pricingTitle"></h2>
+      <p class="hero-sub" id="pricingSub"></p>
+      <div class="tier-grid" id="tierGrid"></div>
+    </section>
+  </main>
+
+  <div class="mobile-bar" aria-live="polite">
+    <span id="mobileMiniLabel">실제 예상 월 비용</span>
+    <strong id="mobileMiniVal">$46.40</strong>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p id="footerDisclaimer"></p>
+      <p id="footerPrivacy"></p>
+    </div>
+  </footer>
+
+  <script defer src="./data.js"></script>
+  <script defer src="./logic.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>
